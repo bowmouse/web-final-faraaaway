@@ -75,7 +75,7 @@ function renderCards(list) {
     let poster = `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${escapeHTML(m.title)} #AE">`;
     if (m.poster === null) {
       card.classList.add("no-poster");
-      poster = `< div class="poster-fallback">${escapeHTML(m.title[0])}</div>`;
+      poster = `<div class="poster-fallback">${escapeHTML(m.title[0])}</div>`;
     }
     let heart = "like";
     if (liked.includes(m.id)) {

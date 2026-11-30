@@ -8,11 +8,17 @@ async function loadBoxOffice() {
   const list = document.getElementById("boxoffice");
   setState(list, "loading", "어제 박스오피스를 불러오는 중입니다.");
   try {
-    const data = await fetchJSON(kobisUrl("boxoffice/searchDailyBoxOfficeList", { targetDt: yesterday() }));
+    const data = await fetchJSON(
+      kobisUrl("boxoffice/searchDailyBoxOfficeList", { targetDt: yesterday() }),
+    );
     setState(list, "done", "");
-    renderBoxOffice(data.boxOfficeResult.dailyBoxOfficeList);   // KOBIS 응답 경로
+    renderBoxOffice(data.boxOfficeResult.dailyBoxOfficeList); // KOBIS 응답 경로
   } catch (err) {
-    setState(list, "error", "박스오피스를 불러오지 못했습니다(" + err.message + ")");
+    setState(
+      list,
+      "error",
+      "박스오피스를 불러오지 못했습니다(" + err.message + ")",
+    );
   }
 }
 loadBoxOffice();
@@ -39,7 +45,7 @@ function renderBoxOffice(movies) {
   if (movies.length === 0) {
     setState(list, "empty", "어제 박스오피스 자료가 없습니다.");
   }
-  // TODO 필수 6: TMDB 영화 포스터 매칭을 만들어 여기서 부르기(파일 끝의 4단계 주석)
+  matchPosters(movies);
 }
 
 // formatNumber : 숫자(글자도 됨) ⇒ 천 단위 쉼표 글자(#2, #3과 같음)
@@ -52,12 +58,12 @@ function changeText(m) {
   if (m.rankOldAndNew === "NEW") {
     return "NEW";
   }
-  const n = Number(m.rankInten);     // 어제보다 몇 계단 올랐나("2" 올라감, "-1" 내려감, "0" 그대로)
+  const n = Number(m.rankInten); // 어제보다 몇 계단 올랐나("2" 올라감, "-1" 내려감, "0" 그대로)
   if (n > 0) {
     return "▲ " + n;
   }
   if (n < 0) {
-    return "▼ " + (-n);
+    return "▼ " + -n;
   }
   return "-";
 }
@@ -71,3 +77,36 @@ function changeText(m) {
    주의: 영화가 10편이라 TMDB 요청도 10번입니다. for...of 안에서 한 편씩 await해도 됩니다
    (Promise.all로 한꺼번에 하는 방법은 수업 밖 문법이라 쓰면 출처 주석).
    샘플 모드에서는 가상 영화라 포스터가 없어 모두 대체 표지로 남습니다(키를 넣으면 실제 포스터). */
+// findPoster : 박스오피스 영화 한 편 → TMDB 포스터 경로(못 찾으면 null)
+async function findPoster(m) {
+  try {
+    // 1. 찾기: 영화명을로 TMDB 검색
+    const data = await fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }));
+    // 2. 고르기, 3. 확인: 결과를 앞에서부터 보며 개봉 연도가 같은 영화를 고름
+    for (const r of data.results) {
+      const date = r.release_date || ""; // 개봉일 없으면 빈 글자  (toMovie와 같음)
+      if (date.slice(0, 4) === m.openDt.slice(0, 4)) {
+        return r.poster_path || null; // 그 영화의 포스터 경로(없으면 null)
+      }
+    }
+
+    return null; // 0건이거나 연도가 같은 영화가 없다
+  } catch (err) {
+    return null; // 검색 오류도 못 찾은 것으로
+  }
+}
+
+// matchPosters : 박스오피스 배열 => 영화마다 포스터를 찾아 표지 칸에 넣음(반환값 없음)
+async function matchPosters(movies) {
+  const boxes = document.querySelectorAll(".bo-poster"); // 표지 칸(movies와 같은 순서)
+  let i = 0;
+  for (const m of movies) {
+    const path = await findPoster(m); // 한 편씩 기다림(요청 10번)
+    if (path !== null) {
+      // 4. 넣기: 못 찾으면 대체 표지 그대로
+      boxes[i].innerHTML =
+        `<img class="poster" src="${posterUrl(path, "w342")}" alt="${escapeHTML(m.movieNm)} RAE">`;
+    }
+    i++;
+  }
+}
