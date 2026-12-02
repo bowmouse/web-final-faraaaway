@@ -105,7 +105,7 @@ async function matchPosters(movies) {
     if (path !== null) {
       // 4. 넣기: 못 찾으면 대체 표지 그대로
       boxes[i].innerHTML =
-        `<img class="poster" src="${posterUrl(path, "w342")}" alt="${escapeHTML(m.movieNm)} RAE">`;
+        `<img class="poster" src="${posterUrl(path, "w342")}" alt="${escapeHTML(m.movieNm)} 포스터">`;
     }
     i++;
   }

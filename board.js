@@ -16,6 +16,7 @@ async function loadNowPlaying() {
     const data = await fetchJSON(
       tmdbUrl("movie/now_playing", { region: "KR" }),
     );
+    setState(board, "done", "");
     // 바꿀 곳 1: 받은 영화를 #3 모양으로 바꿔 movies에 넣고 다시 그림
     movies = data.results.map(toMovie);
     refresh();
@@ -72,7 +73,7 @@ function renderCards(list) {
 
     // 바꿀 곳 3: 제목 대신 id
 
-    let poster = `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${escapeHTML(m.title)} #AE">`;
+    let poster = `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${escapeHTML(m.title)} 포스터">`;
     if (m.poster === null) {
       card.classList.add("no-poster");
       poster = `<div class="poster-fallback">${escapeHTML(m.title[0])}</div>`;
@@ -96,12 +97,11 @@ function renderCards(list) {
         <button class="${heart}" type="button">♥</button>
         </div>`;
     board.appendChild(card);
-
-    document.getElementById("count").textContent = list.length + "편";
-    document.getElementById("likeCount").textContent = liked.length;
-    if (list.length === 0) {
-      setState(board, "empty", "조건에 맞는 영화가 없습니다.");
-    }
+  }
+  document.getElementById("count").textContent = list.length + "편";
+  document.getElementById("likeCount").textContent = liked.length;
+  if (list.length === 0) {
+    setState(board, "empty", "조건에 맞는 영화가 없습니다.");
   }
 }
 
