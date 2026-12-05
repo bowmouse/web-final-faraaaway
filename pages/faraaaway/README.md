@@ -6,8 +6,12 @@
 ## 쓰는 API
 
 | API 이름 | 제공기관 | 대표 요청 주소(키 자리는 KEY) | 키 이름 | 발급처와 승인 시간 |
-| -------- | -------- | ----------------------------- | ------- | ------------------ |
-|          |          |                               |         |                    |
+| YouTube Data API | Google | https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=5&q=interstellar%20soundtrack&key=KEY | YOUTUBE_KEY | Google Cloud Console, 승인 즉시 |
+
+## Last.fm에서 변경한 이유
+
+https://www.coryd.dev/posts/2026/what-to-do-now-that-lastfm-is-going-to-charge-for-api-access
+Last.fm의 api가 12월부터 유료로 변경됨, img폴더에 관련 콘솔 사진 있음
 
 ## 가져가는 법(받는 사람이 할 일)
 

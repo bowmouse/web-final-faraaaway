@@ -18,6 +18,7 @@ async function loadDetail() {
   setState(detail, "loading", "영화 정보를 불러오는 중입니다.");
   try {
     const data = await fetchJSON(tmdbUrl("movie/" + id));
+
     setState(detail, "done", "");
     const movie = toMovie(data); // #3 영화 객체 모양(title, poster, rating, overview 등)
     document.title = movie.title; // 브라우저 탭 제목
@@ -44,6 +45,7 @@ async function loadDetail() {
           <p class="meta">장르 ${escapeHTML(genres)}</p>
           <p class="meta">상영시간 ${runtime}</p>
           <p>${escapeHTML(movie.overview)}</p>
+          <a href=${escapeHTML(`pages/faraaaway/index.html?q=` + encodeURIComponent(data.original_title))}>OST 듣기</a>
           </div>`;
   } catch (err) {
     setState(
