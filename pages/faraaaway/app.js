@@ -2,7 +2,14 @@
    맡은 기능: 플러스원 페이지(YouTube Data API(YOUTUBE_KEY), iTunes Search(키 없음))
    수업 밖 문법: 없음(있으면 그 줄 위에 // 출처: 주석)
    생성형 AI 사용 기록: 없음 / 있으면 내 사이트 README.md의 생성형 AI 사용 내역에 */
-
+function unescapeHTML(s) {
+  return String(s)
+    .replaceAll("&amp;", "&")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'");
+}
 // app.js : 키가 필요한 API를 불러와 결과 칸에 넣기(4단계). 주석을 따라 여러분이 채웁니다
 async function loadVideos(title) {
   const resultVideo = document.getElementById("result-video");
@@ -39,15 +46,17 @@ async function loadVideos(title) {
     setState(resultVideo, "done", "불러오기 완료 ");
 
     resultVideo.innerHTML =
-      "<div>" +
+      "<div class='list'>" +
       items
         .map(
           (item) =>
-            `<div>
-                <h3>${item.snippet.title}</h3>
-                <p>	${item.snippet.channelTitle}</p>
-                <p><a href=${escapeHTML("https://www.youtube.com/watch?v=" + item.id.videoId)} target="_blank"><img src=${escapeHTML(item.snippet.thumbnails.medium.url)} alt=${escapeHTML(item.snippet.title)}></a></p>
-            </div>`,
+            `<a class="video" href=${escapeHTML("https://www.youtube.com/watch?v=" + item.id.videoId)} target="_blank">
+                <img src=${escapeHTML(item.snippet.thumbnails.medium.url)} alt=${escapeHTML(item.snippet.title.replaceAll(" ", "_"))}>
+                <div class="video-info">    
+                  <h3>${escapeHTML(unescapeHTML(item.snippet.title))}</h3>
+                  <p>	${escapeHTML(unescapeHTML(item.snippet.channelTitle))}</p>
+                </div>
+\            </a>`,
         )
         .join(" ") +
       "</div>";
@@ -85,15 +94,17 @@ async function loadSongs(title) {
         .map(
           (track) =>
             `
-            <li>
-              <h3>${track.trackName}</h3>
-              <p>${track.artistName}</p>
-              <img src=${escapeHTML(track.artworkUrl100)}/>
+            <li class="track">
+              <img class="ost-img" src=${escapeHTML(track.artworkUrl100)}>
+              <div class="track-info">
+                <strong>${escapeHTML(track.trackName)}</strong>
+                <p>${escapeHTML(track.artistName)}</p>
+              </div>
               <span>${
                 track.previewUrl
-                  ? `<div>
-                    <audio controls src=${escapeHTML(track.previewUrl)}></audio>
-                  </div>`
+                  ? ` <div>
+                        <audio controls src=${escapeHTML(track.previewUrl)}></audio>
+                      </div>`
                   : `<p>미리듣기 없음</p>`
               }</span>
             </li>
