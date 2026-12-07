@@ -41,6 +41,7 @@ async function loadVideos(title) {
 
     if (items.length <= 0) {
       setState(resultVideo, "empty", "검색된 영상이 0건입니다");
+      resultVideo.innerHTML = "";
       return;
     }
     setState(resultVideo, "done", "불러오기 완료 ");
@@ -83,6 +84,7 @@ async function loadSongs(title) {
     const items = data.results;
     if (data.results.length <= 0) {
       setState(resultItunes, "empty", "검색된 ost 가 0건입니다");
+      resultItunes.innerHTML = "";
       return;
     }
 
@@ -117,6 +119,7 @@ async function loadSongs(title) {
   }
 }
 
+//검색창에 아무것도 없을 경우
 async function loadEmpty() {
   const resultItunes = document.getElementById("result-itunes");
   const resultVideo = document.getElementById("result-video");
@@ -129,7 +132,7 @@ async function searchVedioAndSongs(title) {
   loadVideos(title);
   loadSongs(title);
 }
-// 검색창 Enter(필수 2) : 검색어로 다시 부르기(비우면 암것도 안뜸)
+// 검색창 Enter : 검색어로 다시 부르기(비우면 암것도 안뜸)
 document.getElementById("q").addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
   const keyword = e.target.value.trim();
@@ -139,6 +142,8 @@ document.getElementById("q").addEventListener("keydown", (e) => {
     searchVedioAndSongs(keyword);
   }
 });
+
+// 검색창 찾기 버튼 검색
 document.getElementById("ost-search").addEventListener("click", (e) => {
   const keyword = document.getElementById("q").value.trim();
   if (keyword === "") {
