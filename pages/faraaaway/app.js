@@ -44,7 +44,7 @@ async function loadVideos(title) {
       resultVideo.innerHTML = "";
       return;
     }
-    setState(resultVideo, "done", "불러오기 완료 ");
+    setState(resultVideo, "done", "");
 
     resultVideo.innerHTML =
       "<div class='list'>" +
@@ -88,7 +88,7 @@ async function loadSongs(title) {
       return;
     }
 
-    setState(resultItunes, "done", "불러오기 완료 ");
+    setState(resultItunes, "done", "");
 
     resultItunes.innerHTML =
       "<ul>" +
@@ -124,8 +124,9 @@ async function loadEmpty() {
   const resultItunes = document.getElementById("result-itunes");
   const resultVideo = document.getElementById("result-video");
 
-  setState(resultVideo, "empty", "검색어를 입력해주세요");
+  resultVideo.innerHTML = "";
   resultItunes.innerHTML = "";
+  setState(resultVideo, "empty", "검색어를 입력해주세요");
 }
 
 async function searchVedioAndSongs(title) {
